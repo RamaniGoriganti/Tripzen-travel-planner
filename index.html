@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripzen - AI Trip Planner & Custom Travel Itineraries</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel='stylesheet' type='text/css' href='https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps.css'>
+    <style>
+        /* CSS resets and base styles */
+        :root {
+            --primary: #00cec9;
+            --primary-dark: #009794;
+            --secondary: #0984e3;
+            --dark: #0f172a;
+            --gray: #64748b;
+            --light: #f8fafc;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        /* --- UPDATED BACKGROUND IMAGE HERE --- */
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: url('https://images.unsplash.com/photo-1524492412937-b28074a5d7da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat fixed;
+            color: var(--dark); 
+            overflow-x: hidden; 
+        }
+
+        /* Navbar */
+        .navbar {
+            position: absolute; top: 0; left: 0; width: 100%; padding: 20px 0%;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; background: linear-gradient(rgba(0,0,0,0.7), transparent);
+        }
+        .logo { color: white; font-size: 2.2rem; font-weight: 900; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 60px; width: auto; object-fit: contain; }
+        .nav-links { display: flex; align-items: center; gap: 25px; }
+        .nav-links a { color: white; text-decoration: none; font-weight: 700; font-size: 1.05rem; transition: 0.3s; display: flex; align-items: center; gap: 8px;}
+        .nav-links a:hover { color: var(--primary); }
+        .btn-primary { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: white !important; padding: 12px 28px; border-radius: 30px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(0, 206, 201, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0, 206, 201, 0.5); }
+
+        /* Hero Section - Background removed so body background shows */
+        .hero {
+            height: 85vh; min-height: 600px;
+            position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        /* Slightly darker overlay for better text contrast against the image */
+        .hero::before { content: ''; position: absolute; inset: 0; background: rgba(15, 23, 42, 0); }
+        
+        .hero-content { position: relative; z-index: 1; color: white; max-width: 900px; padding: 20px; text-shadow: 0 4px 20px rgba(0,0,0,0.5);}
+        .hero h1 { font-size: 4.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 20px; }
+        .hero p { font-size: 1.4rem; margin-bottom: 40px; font-weight: 600; opacity: 0.95; }
+        .hero .btn-hero { font-size: 1.2rem; padding: 18px 45px; }
+
+        /* Trust Badges */
+        .trust-badges {
+            display: flex; justify-content: center; gap: 50px; padding: 25px 5%; background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; z-index: 10; flex-wrap: wrap; border-bottom: 1px solid #e2e8f0;
+        }
+        .badge { display: flex; align-items: center; gap: 12px; font-weight: 800; color: var(--dark); font-size: 1.05rem; }
+        .badge i { color: var(--primary); font-size: 1.6rem; }
+
+        /* Section Settings */
+        .section { padding: 80px 5%; max-width: 1400px; margin: 0 auto; }
+        .section-header { margin-bottom: 40px; }
+        .section-header h2 { font-size: 2.5rem; font-weight: 900; margin-bottom: 10px; color: var(--dark);}
+        .section-header p { color: var(--gray); font-size: 1.2rem; font-weight: 500;}
+
+        /* Grid Cards */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .destination-card {
+            background: white; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06); transition: all 0.4s ease; cursor: pointer; text-decoration: none; color: inherit; display: block; border: 1px solid rgba(0,0,0,0.03);
+        }
+        .destination-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,206,201,0.15); border-color: var(--primary); }
+        .card-img { height: 240px; position: relative; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .destination-card:hover .card-img img { transform: scale(1.1); }
+        .card-tags { position: absolute; top: 15px; left: 15px; display: flex; flex-direction: column; gap: 8px; z-index: 2; align-items: flex-start;}
+        .tag { background: rgba(15, 23, 42, 0.75); color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.2);}
+        .card-content { padding: 25px; }
+        .card-content h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; color: var(--dark);}
+        .card-content p { color: var(--gray); font-size: 0.95rem; line-height: 1.6; font-weight: 500;}
+
+        /* Map Section */
+        .map-container { height: 500px; border-radius: 24px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.1); border: 4px solid white; }
+        #map { width: 100%; height: 100%; }
+
+        /* Value Props */
+        .features-wrapper { background: #fff; border-radius: 30px; margin: 40px auto; padding: 70px 5%; box-shadow: 0 15px 50px rgba(0,0,0,0.04); border: 1px solid #f1f5f9;}
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; }
+        .feature-card { padding: 30px; border-radius: 20px; background: var(--light); transition: 0.3s; border: 1px solid transparent;}
+        .feature-card:hover { background: white; border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,206,201,0.1);}
+        .feature-icon { width: 65px; height: 65px; background: linear-gradient(135deg, rgba(9,132,227,0.1), rgba(0,206,201,0.2)); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: var(--secondary); margin-bottom: 25px; }
+        .feature-card h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
+        .feature-card p { color: var(--gray); line-height: 1.6; font-weight: 500;}
+
+        /* Premium Footer */
+        .footer { background: #0b1120; border-top: 4px solid var(--primary); color: #cbd5e1; padding: 80px 5% 40px; margin-top: 60px; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 60px; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 50px;}
+        .footer-about h2 { font-size: 2.2rem; margin-bottom: 25px; font-weight: 800; display: flex; align-items: center; gap: 15px; color: white;}
+        .footer-about h2 img { height: 45px; filter: brightness(0) invert(1); }
+        .footer-about p { color: #94a3b8; line-height: 1.9; max-width: 700px; font-size: 1.1rem;}
+        .footer-links h3 { font-size: 1.4rem; margin-bottom: 25px; color: white; font-weight: 800;}
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 20px; display: flex; align-items: center; gap: 15px; color: #94a3b8; font-size: 1.1rem; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; transition: 0.3s;}
+        .footer-links li:hover { background: rgba(0,206,201,0.1); color: white; border-left: 3px solid var(--primary);}
+        .footer-links i { color: var(--primary); font-size: 1.4rem; width: 25px; text-align: center;}
+        .footer-bottom { text-align: center; padding-top: 30px; color: #64748b; font-size: 1rem; font-weight: 600;}
+
+        @media(max-width: 900px) {
+            .hero h1 { font-size: 3rem; }
+            .navbar { padding: 15px; background: rgba(15, 23, 42, 0.95); }
+            .footer-grid { grid-template-columns: 1fr; }
+            .trust-badges { gap: 20px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">
+            <img src="tripzen-logo.png" alt="Tripzen Logo" onerror="this.style.display='none'">
+            Tripzen
+        </a>
+        <div class="nav-links">
+            <a href="login.html" class="nav-item">Log In</a>
+            <a href="register.html" class="btn-primary">Sign Up</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Your Global Trip, Designed Around You</h1>
+            <p>No generic plans. Just AI + Experts crafting journeys around your vibe, budget & dates.</p>
+            <a href="register.html" class="btn-primary btn-hero">Start Planning for Free <i class="fas fa-magic" style="margin-left: 8px;"></i></a>
+        </div>
+    </header>
+
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Popular global locations to visit</h2>
+            <p>Discover the most loved destinations carefully curated for you by our travel experts.</p>
+        </div>
+        <div class="grid-4" id="locations-grid">
+            </div>
+    </section>
+
+    <section class="section features-wrapper">
+        <div class="section-header" style="text-align: center;">
+            <h2>Your Journey, Simplified</h2>
+            <p>No chaos. No guesswork. Just spectacular, stress-free journeys.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-comment-dots"></i></div>
+                <h3>Dream It, Tell Us.</h3>
+                <p>Tell us your vibe — romantic, offbeat, solo, or group. Tripzen turns it into a real, bookable plan instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-route"></i></div>
+                <h3>Smart + Soulful Itineraries.</h3>
+                <p>Built by advanced AI + local experts, you get an itinerary that is highly logical, seamless, and love-filled.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                <h3>Transparent Pricing, Always.</h3>
+                <p>No hidden charges, no shady operators. You pay exactly for what you pick with absolute transparency.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-user-shield"></i></div>
+                <h3>Tripzen All-Cover Shield.</h3>
+                <p>Travel with peace of mind. Get 24/7 concierge support and local on-ground help that always has your back.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Explore the Map</h2>
+            <p>Get a geographic overview of your top destination picks.</p>
+        </div>
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Things to do</h2>
+            <p>Unforgettable experiences and thrilling activities waiting for you.</p>
+        </div>
+        <div class="grid-4" id="activities-grid">
+            <a href="register.html" class="destination-card">
+                <div class="card-img">
+                    <div class="card-tags"><span class="tag">Thrilling Adventure</span><span class="tag">Water Sports</span></div>
+                    <img src="https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=800&q=80" alt="Activity">
+                </div>
+                <div class="card-content">
+                    <h3>White Water Adventure</h3>
+                    <p>Ride the roaring rapids and feel the rush of adrenaline in an adventure hotspot.</p>
+                </div>
+            </a>
+            <a href="register.html" class="destination-card">
+                <div class="card-img">
+                    <div class="card-tags"><span class="tag">Romantic Vibes</span><span class="tag">Luxury</span></div>
+                    <img src="https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=800&q=80" alt="Activity">
+                </div>
+                <div class="card-content">
+                    <h3>Sunset Seaside Escape</h3>
+                    <p>Sail into serenity as you cruise the coast, soaking in beautiful skyline views.</p>
+                </div>
+            </a>
+            <a href="register.html" class="destination-card">
+                <div class="card-img">
+                    <div class="card-tags"><span class="tag">Cultural Deep-Dive</span></div>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQnhcWuycPCKCLvMzPjrAK0NOHf3NyqMu7GxA&s?w=800&q=80" alt="Activity">
+                </div>
+                <div class="card-content">
+                    <h3>Heritage & Charm Walk</h3>
+                    <p>Stroll through historic streets, uncovering timeless stories and sacred architecture.</p>
+                </div>
+            </a>
+            <a href="register.html" class="destination-card">
+                <div class="card-img">
+                    <div class="card-tags"><span class="tag">Peaceful & Serene</span></div>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSAKW2gj9-GYAppaWKPLB5Y6YRAhapP7_d0Kg&s?w=800&q=80" alt="Activity">
+                </div>
+                <div class="card-content">
+                    <h3>Tranquil Nature Retreat</h3>
+                    <p>Escape to lush hills for a peaceful day of trekking, bird watching, and relaxation.</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-about">
+                <h2>about us</h2>
+                <p>Welcome to the art of curated travel. As your premier global concierge, Tripzen blends cutting-edge mapping technology with exclusive destination insights to craft bespoke itineraries. We transform your travel dreams into seamless, luxurious realities. Elevate your journey.</p>
+            </div>
+            <div class="footer-links">
+                <h3>Contact Concierge</h3>
+                <ul>
+                    <li><i class="fas fa-phone-alt"></i> +1 (800) 555-0199</li>
+                    <li><i class="fas fa-envelope"></i> support@tripzen.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> nizamabad </li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 Tripzen Curated Global Journeys. All Rights Reserved.
+        </div>
+    </footer>
+
+    <script src='https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps-web.min.js'></script>
+    
+    <script>
+        function loadDiscoverPage() {
+            var grid = document.getElementById('locations-grid');
+            
+            var defaultPlaces = [
+                {n:"Paris", t:"Romantic Vibes", d:"Experience the city of love, iconic towers, and world-class museums.", i:"https://res.cloudinary.com/dtljonz0f/image/upload/c_auto,ar_4:3,w_1920,g_auto/f_auto/q_auto/v1/shutterstock_2118458942_ss_non-editorial_jnjpwq?_a=BAVAZGGf0?w=800&q=80"},
+                {n:"Tokyo", t:"Cultural Hub", d:"A dynamic metropolis where ancient traditions blend with neon-lit streets.", i:"https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&q=80"},
+                {n:"Rome", t:"Historical Landmark", d:"Walk through history in a city filled with ancient ruins and art.", i:"https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&q=80"},
+                {n:"Bali", t:"Island Life", d:"Lush jungles, sacred temples, and pristine beaches for the soul.", i:"https://res.klook.com/image/upload/fl_lossy.progressive,q_60/Mobile/City/olvu6sgb3dcdjwlcpts3.jpg?w=800&q=80"},
+                {n:"New York", t:"Urban Metropolis", d:"Dive into the city that never sleeps, with iconic skyline and culture.", i:"https://res.cloudinary.com/shipit-cdn/images/c_scale,w_448,h_299,dpr_2/f_auto,q_auto/v1733410609/wordpress/new-york/new-york.jpg?_i=AA?w=800&q=80"},
+                {n:"Munnar", t:"Nature's Paradise", d:"A lush paradise where serene backwaters and fragrant spice gardens create an enchanting escape.", i:"https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80"},
+                {n:"Grand Canyon", t:"Scenic Trail", d:"Witness breathtaking vastness in one of the world's natural wonders.", i:"https://www.jasonweissphotography.com/images/xl/grand-canyon-toroweap-sunrise.jpg?w=800&q=80"},
+                {n:"Santorini", t:"Coastal Escape", d:"Stunning sunsets, whitewashed houses, and deep blue Aegean waters.", i:"https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=800&q=80"}
+            ];
+            
+            defaultPlaces.forEach(function(place) {
+                grid.innerHTML += `
+                    <a href="register.html" class="destination-card" onclick="localStorage.setItem('tempDest', '${place.n}')">
+                        <div class="card-img">
+                            <div class="card-tags"><span class="tag">${place.t}</span></div>
+                            <img src="${place.i}" alt="${place.n}">
+                        </div>
+                        <div class="card-content">
+                            <h3>${place.n}</h3>
+                            <p>${place.d}</p>
+                        </div>
+                    </a>
+                `;
+            });
+
+            var apiKey = '7Ubj1syNMug6z8SY4kUInikD0rRg8DHP';
+            var map = tt.map({
+                key: apiKey,
+                container: 'map',
+                center: [10.0, 40.0],
+                zoom: 2
+            });
+            map.addControl(new tt.NavigationControl());
+            map.addControl(new tt.FullscreenControl());
+        }
+
+        window.onload = loadDiscoverPage;
+    </script>
+</body>
+</html>

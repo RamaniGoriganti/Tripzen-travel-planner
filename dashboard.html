@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tripzen - Premium Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel='stylesheet' type='text/css' href='https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps.css'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; height: 100vh; overflow: hidden; background: #f0f4f8; }
+        
+        .sidebar { width: 360px; background: #ffffff; padding: 25px; overflow-y: auto; box-shadow: 4px 0 20px rgba(0,0,0,0.05); display: flex; flex-direction: column; z-index: 100; flex-shrink: 0;}
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        h2 { margin: 0; color: #1e293b; font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .btn-home { background: #f1f5f9; color: #3b82f6; padding: 8px 12px; border-radius: 8px; text-decoration: none; font-weight: 700; transition: 0.3s; display: flex; align-items: center; gap: 6px;}
+        .btn-home:hover { background: #e2e8f0; }
+
+        label { font-size: 0.85rem; font-weight: 700; color: #64748b; margin-top: 15px; margin-bottom: 5px; display: block; text-transform: uppercase; letter-spacing: 0.5px;}
+        .location-inputs { display: flex; flex-direction: column; gap: 10px; }
+        .input-row { display: flex; gap: 8px; align-items: center; }
+        input[type="text"] { flex: 1; padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; background: #f8fafc; transition: 0.3s; font-weight: 600; color: #334155;}
+        input[type="text"]:focus { border-color: #3b82f6; background: #fff; outline: none; }
+        
+        .btn-add-stop { background: white; color: #3b82f6; border: 2px dashed #cbd5e1; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 700; margin-top: 10px; transition: 0.3s;}
+        .btn-remove { background: #fee2e2; color: #ef4444; border: none; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; font-size: 1.1rem; }
+
+        .btn-main { width: 100%; padding: 14px; border: none; border-radius: 8px; color: white; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.3s; font-size: 1rem; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+        .btn-route { background: linear-gradient(135deg, #0984e3, #00cec9); }
+        .btn-google { background: linear-gradient(135deg, #10b981, #059669); text-decoration: none; margin-top: 10px; }
+        
+        .action-row { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-half { flex: 1; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 6px; border: none; color: white; transition: 0.3s;}
+        .btn-save { background: #0f172a; } .btn-share { background: #25D366; }
+
+        .budget-box { margin-top: 25px; padding: 20px; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; text-align: center; }
+        .min-max { font-size: 1.8rem; color: #166534; font-weight: 800; margin-bottom: 5px; }
+
+        .main-content { flex: 1; padding: 25px 30px; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        .explore-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .explore-card { background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent; transition: 0.3s; }
+        .explore-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        .explore-card.hotel:hover { border-color: #10b981; }
+        .explore-card.food:hover { border-color: #f59e0b; }
+        .explore-card.tourist:hover { border-color: #8b5cf6; }
+        .explore-card.country:hover { border-color: #00cec9; } 
+        .icon-box { width: 45px; height: 45px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; color: white; flex-shrink: 0;}
+        .hotel .icon-box { background: #10b981; }
+        .food .icon-box { background: #f59e0b; }
+        .tourist .icon-box { background: #8b5cf6; }
+        .country .icon-box { background: linear-gradient(135deg, #0984e3, #00cec9); }
+        .explore-text h3 { margin: 0; font-size: 1rem; color: #1e293b; }
+        .explore-text p { margin: 0; font-size: 0.8rem; color: #64748b; }
+
+        .split-view { display: flex; gap: 25px; flex: 1; min-height: 0; }
+        
+        .results-panel { width: 350px; background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); overflow-y: auto; flex-shrink: 0;}
+        .place-card { padding: 15px; margin-bottom: 12px; border-radius: 10px; background: #f8fafc; border-left: 4px solid #3b82f6; display: flex; flex-direction: column; gap: 8px;}
+        .place-card h4 { margin: 0; color: #1e293b; font-size: 1.05rem;}
+        .place-card p { margin: 0; color: #64748b; font-size: 0.85rem; line-height: 1.4;}
+        
+        .country-place-card { padding: 0; margin-bottom: 15px; border-radius: 12px; background: white; border: 1px solid #e2e8f0; display: flex; flex-direction: column; overflow: hidden; transition: 0.2s; cursor: pointer; }
+        .country-place-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .country-place-card .place-img { width: 100%; height: 160px; object-fit: cover; }
+        .country-place-card .place-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
+        .country-place-card h4 { margin: 0 0 5px 0; color: #1e293b; font-size: 1rem;}
+        .country-place-card p { margin: 0 0 10px 0; color: #64748b; font-size: 0.8rem; line-height: 1.3;}
+
+        .place-action-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto;}
+        .place-price { font-weight: 800; color: #0f172a; font-size: 1.1rem; }
+        .btn-add { background: #00cec9; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; transition: 0.2s;}
+        .btn-add:hover { background: #0984e3; }
+
+        .map-wrapper { flex: 1; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: relative; border: 4px solid white; }
+        #map { width: 100%; height: 100%; }
+
+        .hidden { display: none !important; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        @media (max-width: 992px) {
+            body { flex-direction: column; height: auto; overflow-y: auto; }
+            .sidebar { width: 100%; box-sizing: border-box; box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 10; }
+            .main-content { padding: 15px; overflow: visible;}
+            .explore-grid { grid-template-columns: 1fr 1fr; }
+            .split-view { flex-direction: column; }
+            .results-panel { width: 100%; box-sizing: border-box; max-height: 400px; }
+            .map-wrapper { width: 100%; height: 500px; flex: none; box-sizing: border-box;}
+        }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <div class="sidebar">
+        <div class="header-row">
+            <h2>
+                <img src="tripzen-logo.png" alt="Tripzen" style="height: 35px;" onerror="this.style.display='none'">
+                Tripzen
+            </h2>
+            <a href="home.html" class="btn-home"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+
+        <label>Route Stops</label>
+        <div class="location-inputs" id="stopsContainer">
+            <div class="input-row"><input type="text" class="stop-input" placeholder="Start City"></div>
+            <div class="input-row"><input type="text" class="stop-input" placeholder="Final Destination" id="finalDestInput"></div>
+        </div>
+        <button onclick="addStopField()" class="btn-add-stop">+ Add Stopover</button>
+        
+        <button onclick="calculateMultiRoute()" class="btn-main btn-route"><i class="fas fa-route"></i> Calculate Route</button>
+        
+        <div id="actionControls" class="hidden">
+            <a id="btn-gmap" href="#" target="_blank" class="btn-main btn-google"><i class="fas fa-external-link-alt"></i> Open Real Google Maps</a>
+            <div class="action-row">
+                <button onclick="saveCurrentTrip()" class="btn-half btn-save"><i class="fas fa-bookmark"></i> Save</button>
+                <button onclick="shareTrip()" class="btn-half btn-share"><i class="fab fa-whatsapp"></i> Share</button>
+            </div>
+        </div>
+
+        <div class="budget-box">
+            <div id="budget-display" class="min-max">0 - 0</div>
+            <small style="color:#166534; font-weight:700;">Estimated Trip Budget</small>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="explore-grid">
+            <div class="explore-card country" onclick="showCountryPicks()">
+                <div class="icon-box"><i class="fas fa-globe-asia"></i></div>
+                <div class="explore-text"><h3>My Country</h3><p id="user-country-display">Top picks</p></div>
+            </div>
+            <div class="explore-card hotel" onclick="searchNearby('hotel')">
+                <div class="icon-box"><i class="fas fa-bed"></i></div>
+                <div class="explore-text"><h3>Hotels</h3><p>Find best lodges</p></div>
+            </div>
+            <div class="explore-card tourist" onclick="searchNearby('tourism')">
+                <div class="icon-box"><i class="fas fa-camera"></i></div>
+                <div class="explore-text"><h3>Tourism</h3><p>Top attractions</p></div>
+            </div>
+            <div class="explore-card food" onclick="searchNearby('restaurant')">
+                <div class="icon-box"><i class="fas fa-utensils"></i></div>
+                <div class="explore-text"><h3>Food</h3><p>Local restaurants</p></div>
+            </div>
+        </div>
+
+        <div class="split-view">
+            <div class="results-panel" id="places-list">
+                <div style="text-align:center; color:#94a3b8; margin-top:50px;">
+                    <i class="fas fa-search fa-3x" style="margin-bottom:15px; opacity:0.5;"></i>
+                    <p>Calculate a route and click an explore card to see places.</p>
+                </div>
+            </div>
+            <div class="map-wrapper">
+                <div id="map"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src='https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/maps/maps-web.min.js'></script>
+    <script src='https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.23.0/services/services-web.min.js'></script>
+    <script src="auth.js"></script>
+    
+    <script>
+        // VAR keeps VS Code from throwing "Cannot redeclare block-scoped variable" errors
+        var apiKey = '7Ubj1syNMug6z8SY4kUInikD0rRg8DHP';
+        var map, destCoords;
+        var minBudget = 0, maxBudget = 0;
+        var currentMarkers = []; 
+        var routeMarkers = []; 
+        var googleMapsShareLink = "";
+        
+        // FULL 10 COUNTRY DATABASE ADDED
+        var countryData = {
+            'India': {
+                places: [
+                    {n:"Taj Mahal", l:"Agra", i:"https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&q=80"},
+                    {n:"Gateway of India", l:"Mumbai", i:"https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80"},
+                    {n:"Hawa Mahal", l:"Jaipur", i:"https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800&q=80"},
+                    {n:"Kerala Backwaters", l:"Alleppey", i:"https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80"},
+                    {n:"Varanasi Ghats", l:"Varanasi", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg/250px-Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg?w=800&q=80"},
+                    {n:"Mysore Palace", l:"Mysore",  i:"https://static.toiimg.com/thumb/msid-51010213,width-550,height-433/51010213.jpg?w=800&q=80"},
+                    {n:"Golden Temple", l:"Amritsar", i:"https://whyweseek.com/wp-content/uploads/2018/03/Golden-Temple-at-Night-Amritsar.jpg?w=800&q=80"},
+                    {n:"Red Fort", l:"Delhi", i:"https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80"}
+                ],
+                coords: [78.4867, 17.3850], tourRangesINR: {min: 1500, max: 7000} 
+            },
+            'United States': {
+                places: [
+                    {n:"Statue of Liberty", l:"New York", i:"https://www.historyhit.com/app/uploads/bis-images/5150130/Statue-of-Liberty-e1632495792514-788x537.jpg?x15201?w=800&q=80"},
+                    {n:"Grand Canyon", l:"Arizona", i:"https://www.jasonweissphotography.com/images/xl/grand-canyon-toroweap-sunrise.jpg?w=800&q=80"},
+                    {n:"Golden Gate Bridge", l:"San Francisco", i:"https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&q=80"},
+                    {n:"Times Square", l:"New York", i:"https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&q=80"},
+                    {n:"Yellowstone", l:"Wyoming", i:"https://images.unsplash.com/photo-1575351881847-b3bf188d9d0a?w=800&q=80"},
+                    {n:"Las Vegas Strip", l:"Nevada", i:"https://images.unsplash.com/photo-1605833556294-ea5c7a74f57d?w=800&q=80"},
+                    {n:"Miami Beach", l:"Florida", i:"https://www.miamiandbeaches.com/getmedia/2ea8352f-9de8-408d-8cdd-83668211dcf1/south-beach-jetty-1440x900.jpg?width=800&resizemode=force?w=800&q=80"},
+                    {n:"Hollywood Sign", l:"Los Angeles", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hollywood_Sign_%28Zuschnitt%29.jpg/1280px-Hollywood_Sign_%28Zuschnitt%29.jpg?w=800&q=80"}
+                ], coords: [-95.7129, 37.0902], tourRangesINR: {min: 5000, max: 15000}
+            },
+            'France': {
+                places: [
+                    {n:"Eiffel Tower", l:"Paris", i:"https://media.cntraveler.com/photos/58de89946c3567139f9b6cca/master/pass/GettyImages-468366251.jpg&w=800&q=80"},
+                    {n:"Louvre Museum", l:"Paris", i:"https://images.unsplash.com/photo-1520939817895-060bdaf4fe1b?auto=format&fit=crop&w=800&q=80"},
+                    {n:"Mont Saint-Michel", l:"Normandy", i:"https://en.normandie-tourisme.fr/app/uploads/2020/01/8118-Mont-Saint-Michel-couleur-dautomne-%C2%A9-DaLiu-Shutterstock.com-%C2%A9-DaLiu-Shutterstock.com_.jpg?w=800&q=80"},
+                    {n:"Palace of Versailles", l:"Versailles", i:"https://res.cloudinary.com/dtljonz0f/image/upload/c_auto,ar_4:3,w_3840,g_auto/f_auto/q_auto/v1/shutterstock_2264734615_ss_non-editorial_rfwvea?_a=BAVAZGGf0&w=800&q=80"},
+                    {n:"Nice Riviera", l:"Nice", i:"https://afar.brightspotcdn.com/dims4/default/3af88e5/2147483647/strip/false/crop/3000x1915+0+0/resize/1486x949!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Fa7%2F09%2F346944074f8da14dbe22cf8a2f50%2Ftravelguides-frenchriviera-armandooliveira-shuttersotck.jpg&w=800&q=80"},
+                    {n:"Notre Dame", l:"Paris", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Notre-Dame_de_Paris%2C_4_October_2017.jpg/250px-Notre-Dame_de_Paris%2C_4_October_2017.jpg?w=800&q=80"},
+                    {n:"Champs-Élysées", l:"Paris", i:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80"},
+                    {n:"French Alps", l:"Chamonix", i:"https://images.unsplash.com/photo-1480497490787-505ec076689f?auto=format&fit=crop&w=800&q=80"}
+                ],
+                coords: [2.2137, 46.2276], 
+                tourRangesINR: {min: 4000, max: 12000}
+            },
+            'Spain': {
+                places: [
+                    {n:"Sagrada Família", l:"Barcelona", i:"https://cdn-imgix.headout.com/mircobrands-content/image/b299bd25f75c1e299c877fed458576fa-Sagrada%20Familia%20-%20Facades.jpg?auto=format&w=1222.3999999999999&h=687.6&q=90&ar=16%3A9&crop=faces&fit=crop?w=800&q=80"},
+                    {n:"Alhambra", l:"Granada", i:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=80"},
+                    {n:"Park Güell", l:"Barcelona", i:"https://cdn-imgix.headout.com/media/images/05b9b376983bd822c739612fb5b32e18-Park%20Guell%20Aerial%20view.jpg?w=800&q=80"},
+                    {n:"Plaza Mayor", l:"Madrid", i:"https://res.klook.com/image/upload/q_85/c_fill,w_750/v1763448084/dzo2bl9wffutosrn3k73.jpg?w=800&q=80"},
+                    {n:"Seville Cathedral", l:"Seville", i:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvLe7qZ5xOLaz6MC3kmD_9AcyXwpk7s7aGgw&s?w=800&q=80"},
+                    {n:"Ibiza Beaches", l:"Ibiza", i:"https://blueoceanibiza.com/images/2023/Contenidos/cala-llenya-en-ibiza.jpg?w=800&q=80"},
+                    {n:"Royal Palace", l:"Madrid", i:"https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/hrd1aihbhszvhavmow5p.jpg?w=800&q=80"},
+                    {n:"Toledo", l:"Central Spain", i:"https://cdn.craft.cloud/101e4579-0e19-46b6-95c6-7eb27e4afc41/assets/uploads/Guides/Toledo_Spain.webp?width=1200&height=630&quality=82&fit=cover&s=-tsmiSCFjXMw9-6ZFrHjLaM68LnBsP4LkYhjWusyHC4?w=800&q=80"}
+                ], coords: [-3.7038, 40.4168], tourRangesINR: {min: 4000, max: 11000}
+            },
+            'China': {
+                places: [
+                    {n:"Great Wall", l:"Beijing", i:"https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800&q=80"},
+                    {n:"Forbidden City", l:"Beijing", i:"https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800&q=80"},
+                    {n:"The Bund", l:"Shanghai", i:"https://images.unsplash.com/photo-1548266652-99cf27701ced?w=800&q=80"},
+                    {n:"Terracotta Army", l:"Xi'an", i:"https://www.historyhit.com/app/uploads/bis-images/5158724/Terracotta-Army-1-788x537.jpg?x15201?w=800&q=80"},
+                    {n:"Li River", l:"Guilin", i:"https://upload.wikimedia.org/wikipedia/commons/c/c3/87318-Li-River.jpgs?w=800&q=80"},
+                    {n:"West Lake", l:"Hangzhou", i:"https://f6d3w8j9.delivery.rocketcdn.me/wp-content/uploads/2017/10/hangzhou-1871458_1920.jpg?w=800&q=80"},
+                    {n:"Potala Palace", l:"Lhasa", i:"https://whc.unesco.org/uploads/thumbs/site_0707_0001-1200-630-20110920202629.jpg?w=800&q=80"},
+                    {n:"Zhangjiajie", l:"Hunan", i:"https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/ipf5udymompoogeax50o.jpg?w=800&q=80"}
+                ], coords: [104.1954, 35.8617], tourRangesINR: {min: 2500, max: 7000}
+            },
+            'Italy': {
+                places: [
+                    {n:"Colosseum", l:"Rome", i:"https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&q=80"},
+                    {n:"Venice Canals", l:"Venice", i:"https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=800&q=80"},
+                    {n:"Leaning Tower", l:"Pisa", i:"https://www.historyhit.com/app/uploads/bis-images/5149833/Leaning-Tower-of-Pisa-788x537.jpg?x15201s?w=800&q=80"},
+                    {n:"Florence Duomo", l:"Florence", i:"https://upload.wikimedia.org/wikipedia/commons/c/c7/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg?w=800&q=80"},
+                    {n:"Amalfi Coast", l:"Campania", i:"https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=800&q=80"},
+                    {n:"Cinque Terre", l:"Liguria", i:"https://images.unsplash.com/photo-1499678329028-101435549a4e?w=800&q=80"},
+                    {n:"Vatican City", l:"Rome", i:"https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=800&q=80"},
+                    {n:"Lake Como", l:"Lombardy", i:"https://imageio.forbes.com/specials-images/imageserve/646b6b45d9b20ac15900fd8a/Oleander-flowers-and-villa-Monastero-in-background--lake-Como--Varenna/0x0.jpg?format=jpg&width=480?w=800&q=80"}
+                ], coords: [12.5674, 41.8719], tourRangesINR: {min: 3500, max: 9000}
+            },
+            'Turkey': {
+                places: [
+                    {n:"Hagia Sophia", l:"Istanbul", i:"https://res.cloudinary.com/aenetworks/image/upload/c_fill,ar_2,w_3840,h_1920,g_auto/dpr_auto/f_auto/q_auto:eco/v1/hagia-sophia-gettyimages-1218260373?_a=BAVAZGB00?w=800&q=80"},
+                    {n:"Cappadocia", l:"Nevşehir", i:"https://images.unsplash.com/photo-1641128324972-af3212f0f6bd?w=800&q=80"},
+                    {n:"Blue Mosque", l:"Istanbul", i:"https://images.unsplash.com/photo-1527838832700-5059252407fa?w=800&q=80"},
+                    {n:"Pamukkale", l:"Denizli", i:"https://upload.wikimedia.org/wikipedia/commons/d/de/Pamukkale_30.jpg?w=800&q=80"},
+                    {n:"Ephesus", l:"Izmir", i:"https://res.cloudinary.com/odysseytraveller/image/fetch/f_auto,q_auto,dpr_auto,r_4,w_765,h_535.5,c_limit/https://cdn.odysseytraveller.com/app/uploads/2020/10/GettyImages-1067549680.jpg?w=800&q=80"},
+                    {n:"Grand Bazaar", l:"Istanbul", i:"https://cdn.audleytravel.com/1050/750/79/15984091-grand-bazaar-istanbul.webp?w=800&q=80"},
+                    {n:"Galata Tower", l:"Istanbul", i:"https://istanbultickets.tours/wp-content/uploads/2025/02/galata-tower-at-night.jpg?w=800&q=80"},
+                    {n:"Topkapi Palace", l:"Istanbul", i:"https://tekce.net/files/upload/images/topkapi-palace1.jpg?w=800&q=80"}
+                ], coords: [35.2433, 38.9637], tourRangesINR: {min: 3000, max: 8000}
+            },
+            'Mexico': {
+                places: [
+                    {n:"Chichen Itza", l:"Yucatán", i:"https://upload.wikimedia.org/wikipedia/commons/5/51/Chichen_Itza_3.jpg?w=800&q=80"},
+                    {n:"Cancun Beaches", l:"Quintana Roo", i:"https://cdn.sanity.io/images/nxpteyfv/goguides/bf85d8a3a9e93c97238e881055b467e96e1d1eb0-1600x1066.jpg?w=800&q=80"},
+                    {n:"Tulum Ruins", l:"Tulum", i:"https://www.govisitcancun.com/images/mayanruins/tulum.jpg?w=800&q=80"},
+                    {n:"Zocalo", l:"Mexico City", i:"https://thumbs.dreamstime.com/b/mexico-city-metropolitan-cathedral-feb-zocolo-square-largest-americas-44389446.jpg?w=800&q=80"},
+                    {n:"Teotihuacan", l:"State of Mexico", i:"https://wmf.imgix.net/images/54_teotihuacan_shutterstock_1650126379.jpeg?w=800&q=80"},
+                    {n:"Cabo San Lucas", l:"Baja California", i:"https://cdn.sanity.io/images/esqfj3od/production/c1c9069644295a989eaa58f5f18fa124eb438379-1080x720.webp?w=800&q=80"},
+                    {n:"Cenote Ik Kil", l:"Yucatán", i:"https://yucatan.travel/wp-content/uploads/2022/01/Foto-1-Descubre-la-magia-del-cenote-Ik-kil.jpg?w=800&q=80"},
+                    {n:"Palacio de Bellas Artes", l:"Mexico City", i:"https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=800&q=80"}
+                ], coords: [-102.5528, 23.6345], tourRangesINR: {min: 4000, max: 10000}
+            },
+            'Thailand': {
+                places: [
+                    {n:"Grand Palace", l:"Bangkok", i:"https://media.tacdn.com/media/attractions-splice-spp-674x446/07/69/05/a2.jpg?w=800&q=80"},
+                    {n:"Phi Phi Islands", l:"Krabi", i:"https://www.elitehavens.com/magazine/wp-content/uploads/2020/07/phiphi-island-edit.jpg?w=800&q=80"},
+                    {n:"Wat Arun", l:"Bangkok", i:"https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=800&q=80"},
+                    {n:"Railay Beach", l:"Krabi", i:"https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=800&q=80"},
+                    {n:"Ayutthaya", l:"Central Thailand", i:"https://www.civitatis.com/f/tailandia/bangkok/guia/ayutthaya-m.jpg?w=800&q=80"},
+                    {n:"Chiang Mai", l:"North Thailand", i:"https://static.independent.co.uk/2025/08/29/14/57/iStock-2181663837.jpeg?w=800&q=80"},
+                    {n:"Floating Market", l:"Damnoen Saduak", i:"https://pattayacitytourcoltd.com/uploads/blog/42ebff9b489bab5a95abbe64ec2128f6.jpg?w=800&q=80"},
+                    {n:"Big Buddha", l:"Phuket", i:"https://www.thairivercruise.com/wp-content/uploads/2025/11/giant-buddha-statues-in-bangkok-1440x700-1-1440x700.jpg?w=800&q=80"}
+                ], coords: [100.9925, 15.8700], tourRangesINR: {min: 2000, max: 6000}
+            },
+            'Germany': {
+                places: [
+                    {n:"Neuschwanstein", l:"Bavaria", i:"https://neuschwansteintickets.com/images/disney-castle-neuschwanstein.jpg?w=800&q=80"},
+                    {n:"Brandenburg Gate", l:"Berlin", i:"https://images.unsplash.com/photo-1566404791232-af9fe0ae8f8b?w=800&q=80"},
+                    {n:"Cologne Cathedral", l:"Cologne", i:"https://img.destination.one/remote/.webp?url=https%3A%2F%2Fdam.destination.one%2F173310%2Fa164ccdb16477a3e603eec59c03627fdceb8528eb2c37005bde78f5d8fe4f23d%2Fcologne-cathedral.jpg&scale=both&mode=crop&quality=90&width=2560&height=1920?w=800&q=80"},
+                    {n:"Black Forest", l:"Baden", i:"https://www.bavarianclockworks.com/product_images/uploaded_images/black-forest-landscape-1.jpg?w=800&q=80"},
+                    {n:"Oktoberfest", l:"Munich", i:"https://cdn.tourradar.com/s3/content-pages/219/688x360/xYqa6Q.jpg?w=800&q=80"},
+                    {n:"Reichstag", l:"Berlin", i:"https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=800&q=80"},
+                    {n:"Heidelberg", l:"Baden", i:"https://cdn.audleytravel.com/5119/3656/79/15988718-springtime-in-heidelberg.jpg?w=800&q=80"},
+                    {n:"Rhine Valley", l:"Rhineland", i:"https://a.storyblok.com/f/53624/4096x1280/3c6b11969c/rhinevalley_cover.jpg?w=800&q=80"}
+                ], coords: [10.4515, 51.1657], tourRangesINR: {min: 3000, max: 8000}
+            }
+        };
+
+        var userProfile = getUserProfile();
+        var currencySymbol = userProfile.symbol || '$';
+        var userCurrency = userProfile.currency || 'USD';
+        var exchangeRatesToINR = { 'INR': 1, 'USD': 1/83.5, 'EUR': 1/90.5, 'GBP': 1/105.2, 'JPY': 1.8, 'CNY': 1/11.5, 'TRY': 1/2.6, 'MXN': 1/4.9, 'THB': 1/2.3 };
+        var conversionRate = exchangeRatesToINR[userCurrency] || (1/83.5);
+
+        function initApp() {
+            checkAuth();
+            var country = userProfile.country || 'India';
+            
+            // Safety check in case the user's profile country somehow isn't in our DB
+            if (!countryData[country]) { country = 'India'; }
+            
+            document.getElementById('user-country-display').innerText = `Picks in ${country}`;
+
+            map = tt.map({ key: apiKey, container: 'map', center: countryData[country].coords, zoom: 5 });
+            map.addControl(new tt.FullscreenControl());
+            map.addControl(new tt.NavigationControl());
+            updateBudgetDisplay();
+
+            var loadTripId = localStorage.getItem('loadTripId');
+            if (loadTripId) {
+                loadSavedTrip(loadTripId);
+                localStorage.removeItem('loadTripId');
+            } 
+            else if (localStorage.getItem('tempDest')) {
+                document.getElementById('finalDestInput').value = localStorage.getItem('tempDest');
+                localStorage.removeItem('tempDest');
+                setTimeout(() => { calculateMultiRoute(); }, 100);
+            }
+            else {
+                showCountryPicks();
+            }
+        }
+
+        function clearMarkers() {
+            currentMarkers.forEach(m => m.remove()); 
+            currentMarkers = [];
+            routeMarkers.forEach(m => m.remove());
+            routeMarkers = [];
+        }
+
+        function showCountryPicks() {
+            var country = userProfile.country || 'India';
+            if (!countryData[country]) { country = 'India'; }
+            
+            var data = countryData[country];
+            
+            clearMarkers();
+            if (map.getLayer('route')) { map.removeLayer('route'); map.removeSource('route'); }
+            document.getElementById('actionControls').classList.add('hidden');
+            document.getElementById('places-list').innerHTML = `<h3 style="margin-top:0; color:#1e293b; font-size:1.1rem; border-bottom:2px solid #e2e8f0; padding-bottom:10px;">Must Visit in ${country}</h3>`;
+
+            var ranges = data.tourRangesINR;
+
+            data.places.forEach((place, index) => {
+                var basePriceINR = Math.floor(Math.random() * (ranges.max - ranges.min + 1)) + ranges.min;
+                var finalPrice = Math.round(basePriceINR * conversionRate);
+                
+                var card = document.createElement('div');
+                card.className = 'country-place-card';
+                // Make clicking pan the map a bit slightly
+                card.onclick = () => { map.panTo(data.coords, {duration: 500}); };
+                
+                card.innerHTML = `
+                    <img src="${place.i}" class="place-img" alt="${place.n}">
+                    <div class="place-info">
+                        <h4>${place.n}</h4>
+                        <p><i class="fas fa-map-marker-alt"></i> ${place.l}</p>
+                        <div class="place-action-row">
+                            <span class="place-price">${currencySymbol}${finalPrice}</span>
+                            <button class="btn-add" onclick="event.stopPropagation(); addToBudget(${finalPrice})">+ Add</button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('places-list').appendChild(card);
+                
+                if(index === 0) {
+                    map.panTo(data.coords, {duration: 100});
+                    map.setZoom(4);
+                }
+            });
+        }
+
+        function loadSavedTrip(id) {
+            var trips = JSON.parse(localStorage.getItem(`trips_${currentUser}`)) || [];
+            var trip = trips.find(t => t.id == id);
+            if (!trip) return;
+            var container = document.getElementById('stopsContainer'); container.innerHTML = '';
+
+            trip.stops.forEach((stop, index) => {
+                var newRow = document.createElement('div'); newRow.className = 'input-row';
+                if (index === 0) { newRow.innerHTML = `<input type="text" class="stop-input" value="${stop}">`; } 
+                else if (index === trip.stops.length - 1) { newRow.innerHTML = `<input type="text" class="stop-input" value="${stop}" id="finalDestInput">`; } 
+                else { newRow.innerHTML = `<input type="text" class="stop-input" value="${stop}"><button class="btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`; }
+                container.appendChild(newRow);
+            });
+
+            minBudget = trip.minBudget || 0; maxBudget = trip.maxBudget || 0; updateBudgetDisplay();
+            setTimeout(() => { calculateMultiRoute(); }, 500);
+        }
+
+        function addStopField() {
+            var container = document.getElementById('stopsContainer');
+            var newRow = document.createElement('div'); newRow.className = 'input-row';
+            newRow.innerHTML = `<input type="text" class="stop-input" placeholder="Stopover City"><button class="btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>`;
+            container.insertBefore(newRow, container.lastElementChild);
+        }
+
+        async function calculateMultiRoute() {
+            var inputs = document.querySelectorAll('.stop-input');
+            var locations = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== '');
+            if (locations.length < 2) { alert("Please enter at least a Start and Destination."); return; }
+
+            clearMarkers();
+            document.getElementById('places-list').innerHTML = `<div style="text-align:center; color:#94a3b8; margin-top:50px;"><i class="fas fa-search fa-3x" style="margin-bottom:15px; opacity:0.5;"></i><p>Route loaded! Click an explore card above to see places.</p></div>`;
+
+            var coordsArray = [];
+            for (let loc of locations) {
+                try {
+                    var res = await tt.services.fuzzySearch({ key: apiKey, query: loc });
+                    if (res.results.length > 0) coordsArray.push(res.results[0].position);
+                } catch (e) { console.error(e); }
+            }
+            if(coordsArray.length > 0) destCoords = coordsArray[coordsArray.length - 1];
+            generateGoogleMapsLink(locations);
+
+            tt.services.calculateRoute({ key: apiKey, locations: coordsArray })
+            .then(res => {
+                var geojson = res.toGeoJson();
+                if (map.getLayer('route')) { map.removeLayer('route'); map.removeSource('route'); }
+                map.addLayer({ 'id': 'route', 'type': 'line', 'source': { 'type': 'geojson', 'data': geojson }, 'paint': { 'line-color': '#00cec9', 'line-width': 6 } });
+                var bounds = new tt.LngLatBounds();
+                geojson.features[0].geometry.coordinates.forEach(p => bounds.extend(tt.LngLat.convert(p)));
+                map.fitBounds(bounds, { padding: 50 });
+            })
+            .catch(e => {
+                var bounds = new tt.LngLatBounds();
+                coordsArray.forEach(coord => { 
+                    var marker = new tt.Marker().setLngLat(coord).addTo(map); 
+                    routeMarkers.push(marker); bounds.extend(coord); 
+                });
+                map.fitBounds(bounds, { padding: 50 });
+            })
+            .finally(() => { document.getElementById('actionControls').classList.remove('hidden'); });
+        }
+
+        function generateGoogleMapsLink(locations) {
+            var origin = encodeURIComponent(locations[0]);
+            var destination = encodeURIComponent(locations[locations.length - 1]);
+            var url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+            if (locations.length > 2) {
+                var waypoints = locations.slice(1, -1).map(loc => encodeURIComponent(loc)).join('|');
+                url += `&waypoints=${waypoints}`;
+            }
+            googleMapsShareLink = url;
+            document.getElementById('btn-gmap').href = url;
+        }
+
+        function searchNearby(category) {
+            if (!destCoords) { alert("Please calculate a route first."); return; }
+            clearMarkers();
+
+            var queryTerm = '', minPriceINR = 0, maxPriceINR = 0, iconColor='';
+            if (category === 'hotel') { queryTerm = 'hotel'; minPriceINR = 1500; maxPriceINR = 7000; iconColor='#10b981';}
+            else if (category === 'restaurant') { queryTerm = 'restaurant'; minPriceINR = 100; maxPriceINR = 1000; iconColor='#f59e0b';}
+            else { queryTerm = 'tourist attraction'; minPriceINR = 50; maxPriceINR = 500; iconColor='#8b5cf6';} 
+
+            tt.services.fuzzySearch({ key: apiKey, query: queryTerm, center: destCoords, radius: 5000, limit: 10 })
+            .then(response => {
+                var list = document.getElementById('places-list');
+                list.innerHTML = `<h3 style="margin-top:0; color:#1e293b; font-size:1.1rem; border-bottom:2px solid #e2e8f0; padding-bottom:10px;">Nearby Results</h3>`;
+                if (response.results.length === 0) { list.innerHTML += "<p>No results found.</p>"; return; }
+
+                response.results.forEach(place => {
+                    var basePriceINR = Math.floor(Math.random() * (maxPriceINR - minPriceINR + 1)) + minPriceINR;
+                    var finalPrice = Math.round(basePriceINR * conversionRate);
+                    
+                    var card = document.createElement('div'); card.className = 'place-card'; card.style.borderLeftColor = iconColor;
+                    card.innerHTML = `
+                        <div><h4>${place.poi.name}</h4><p>${place.address.freeformAddress}</p></div>
+                        <div class="place-action-row"><span class="place-price">${currencySymbol}${finalPrice}</span><button class="btn-add" onclick="addToBudget(${finalPrice})">+ Add</button></div>
+                    `;
+                    list.appendChild(card);
+                    
+                    var marker = new tt.Marker().setLngLat(place.position).setPopup(new tt.Popup().setHTML(`<b>${place.poi.name}</b>`)).addTo(map);
+                    currentMarkers.push(marker);
+                });
+            });
+        }
+
+        function addToBudget(amount) { minBudget += amount; maxBudget += Math.floor(amount * 1.3); updateBudgetDisplay(); }
+        function updateBudgetDisplay() { document.getElementById('budget-display').innerText = `${currencySymbol}${minBudget} - ${currencySymbol}${maxBudget}`; }
+
+        function shareTrip() {
+             if(!googleMapsShareLink) { alert("Please calculate a route first!"); return; }
+             var b = document.getElementById('budget-display').innerText;
+             var text = `🌍 *My Trip Plan* 🌍%0A%0A📍 *Route:* Open in Google Maps below:%0A${encodeURIComponent(googleMapsShareLink)}%0A%0A💰 *Estimated Budget:* ${b}`;
+             window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function saveCurrentTrip() {
+             var inputs = document.querySelectorAll('.stop-input');
+             var stops = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== '');
+             if(stops.length < 2) { alert("Please calculate a route first."); return; }
+
+             var tripData = { id: Date.now(), stops: stops, budget: `${currencySymbol}${minBudget} - ${currencySymbol}${maxBudget}`, minBudget: minBudget, maxBudget: maxBudget, date: new Date().toLocaleDateString() };
+             var storageKey = `trips_${currentUser}`;
+             var existingTrips = JSON.parse(localStorage.getItem(storageKey)) || [];
+             existingTrips.push(tripData);
+             localStorage.setItem(storageKey, JSON.stringify(existingTrips));
+             
+             alert("Trip saved! You can view and load it from your Profile.");
+        }
+    </script>
+</body>
+</html>

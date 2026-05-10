@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripzen - Curated Global Journeys</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; font-family: 'Segoe UI', system-ui, sans-serif;
+            background: url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?ixlib=rb-4.0.3&w=1920&q=80');
+            background-size: cover; background-position: center; background-attachment: fixed; 
+            color: #0f172a; min-height: 100vh; display: flex; flex-direction: column; padding-top: 90px; 
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px); padding: 15px 60px;
+            display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #00cec9;
+            box-shadow: 0 10px 30px rgba(0, 206, 201, 0.15); position: absolute; top: 0; left: 0; right: 0;
+            width: 100%; z-index: 1000; box-sizing: border-box;
+        }
+
+        .logo-container { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .brand-logo { height: 50px; width: auto; object-fit: contain; }
+        .logo-text { font-size: 2rem; font-weight: 900; color: #0f172a; letter-spacing: -1px; }
+        
+        .nav-links { display: flex; align-items: center; gap: 35px; }
+        .nav-item { text-decoration: none; color: #1e293b; font-weight: 700; font-size: 1.1rem; transition: 0.3s;}
+        .nav-item:hover { color: #00cec9; }
+        .btn-logout { padding: 10px 26px; background: transparent; border: 2px solid #ef4444; color: #ef4444; border-radius: 30px; cursor: pointer; font-weight: 800; transition: 0.3s;}
+        .btn-logout:hover { background: #ef4444; color: white; }
+
+        .hero { text-align: center; padding: 80px 20px 60px 20px; text-shadow: 0 0 20px rgba(255,255,255,0.9); }
+        .hero h1 { font-size: 4.5rem; margin: 0 0 15px 0; font-weight: 900; }
+        .hero p { font-size: 1.6rem; font-weight: 700; }
+        .highlight-text { color: #009794; font-weight: 900; text-transform: uppercase;}
+
+        .btn-start-plan {
+            display: inline-block; background: linear-gradient(135deg, #00cec9, #0984e3); color: white;
+            padding: 20px 55px; font-size: 1.3rem; font-weight: 800; text-decoration: none; border-radius: 50px;
+            box-shadow: 0 10px 25px rgba(0, 206, 201, 0.4); text-transform: uppercase; transition: 0.3s;
+        }
+        .btn-start-plan:hover { transform: scale(1.05); box-shadow: 0 15px 35px rgba(0, 206, 201, 0.6); }
+
+        .container { max-width: 1400px; margin: 0 auto 80px auto; padding: 0 40px; flex: 1; }
+        .section-title { font-size: 2.4rem; margin-bottom: 35px; font-weight: 900; text-shadow: 0 0 15px rgba(255,255,255,0.9); display: flex; align-items: center; gap: 15px;}
+        .section-title i { color: #00cec9; }
+        .places-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+
+        .card { background: rgba(255, 255, 255, 0.95); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); position: relative; transition: 0.3s; cursor: pointer; border: 2px solid transparent;}
+        .card:hover { transform: translateY(-8px); border-color: #00cec9; box-shadow: 0 15px 35px rgba(0, 206, 201, 0.3); }
+        .card-img-wrapper { width: 100%; height: 200px; overflow: hidden;}
+        .card img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .card:hover img { transform: scale(1.1); }
+        .card-content { padding: 20px; }
+        .card h4 { margin: 0 0 8px 0; font-size: 1.25rem; font-weight: 800; }
+        .card p { margin: 0; color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;}
+        .card p i { color: #00cec9; }
+        
+        .card-badge { position: absolute; top: 15px; right: 15px; background: linear-gradient(135deg, #0984e3, #00cec9); color: white; padding: 6px 15px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2);}
+
+        /* --- UPGRADED PREMIUM FOOTER --- */
+        .footer { background: #0b1120; border-top: 4px solid #00cec9; color: #cbd5e1; padding: 80px 60px 40px 60px; margin-top: auto; }
+        .footer-container { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr; gap: 60px; }
+        
+        .footer-card { background: rgba(255, 255, 255, 0.03); padding: 40px; border-radius: 20px; border: 1px solid rgba(0, 206, 201, 0.2); transition: 0.3s;}
+        .footer-card:hover { background: rgba(255, 255, 255, 0.05); border-color: #00cec9; box-shadow: 0 0 30px rgba(0, 206, 201, 0.15); transform: translateY(-5px);}
+        .footer-card h3 { color: #fff; font-size: 1.8rem; margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 15px; font-weight: 800;}
+        .footer-card h3 i { color: #00cec9; font-size: 2rem; text-shadow: 0 0 15px rgba(0, 206, 201, 0.6);}
+        .footer-card p { line-height: 1.8; font-size: 1.1rem; color: #94a3b8; }
+
+        .contact-links { list-style: none; padding: 0; margin: 0; }
+        .contact-links li { margin-bottom: 20px; font-size: 1.1rem; display: flex; align-items: center; gap: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; transition: 0.3s; border: 1px solid transparent;}
+        .contact-links li:hover { border-color: #00cec9; background: rgba(0, 206, 201, 0.05); }
+        .contact-links i { color: #00cec9; font-size: 1.5rem; width: 30px; text-align: center; }
+        .contact-links a { color: #f8fafc; text-decoration: none; font-weight: 600; transition: 0.3s;}
+        .contact-links a:hover { color: #00cec9; }
+
+        .footer-bottom { max-width: 1400px; margin: 50px auto 0 auto; padding-top: 25px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; font-size: 1rem; color: #64748b; font-weight: 600; }
+
+        @media (max-width: 992px) {
+            .places-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-container { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; padding: 15px; gap: 15px; text-align: center; }
+            .nav-links { flex-direction: column; gap: 15px; }
+            .hero h1 { font-size: 3rem; }
+            .hero p { font-size: 1.2rem; }
+            .btn-start-plan { padding: 15px 30px; font-size: 1.1rem; }
+            .places-grid { grid-template-columns: 1fr; } 
+            .container { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body onload="loadHomePage()">
+
+    <nav class="navbar">
+        <a href="#" class="logo-container">
+            <img src="tripzen-logo.png" alt="Tripzen Logo" class="brand-logo" onerror="this.style.display='none'">
+            <span class="logo-text">Tripzen</span>
+        </a>
+        <div class="nav-links">
+            <a href="profile.html" class="nav-item"><i class="fas fa-user-circle"></i> My Profile</a>
+            <button onclick="logout()" class="btn-logout">LOGOUT</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1 id="welcomeMsg">Welcome, Traveler!</h1>
+        <p>Curating bespoke journeys across <span id="userCountry" class="highlight-text">...</span></p>
+        <a href="dashboard.html" class="btn-start-plan">Start Planning Your Trip <i class="fas fa-arrow-right"></i></a>
+    </header>
+
+    <div class="container">
+        <h3 class="section-title"><i class="fas fa-gem"></i> Top 8 Must-Visit Places</h3>
+        <div class="places-grid" id="attractionsGrid"></div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-card">
+                <h3><i class="fas fa-crown"></i> Discover Tripzen</h3>
+                <p>Welcome to the art of curated travel. As your premier global concierge, Tripzen blends cutting-edge mapping technology with exclusive destination insights to craft bespoke itineraries. Whether you seek the serene beaches of Thailand or the historic grandeur of Rome, we transform your travel dreams into seamless, luxurious realities. Elevate your journey, plan with precision, and explore the world's hidden gems with unparalleled elegance.</p>
+            </div>
+            <div class="footer-card">
+                <h3><i class="fas fa-headset"></i> Concierge Support</h3>
+                <p style="margin-bottom: 20px;">Connect with our dedicated travel artisans 24/7.</p>
+                <ul class="contact-links">
+                    <li><i class="fas fa-phone-alt"></i> <a href="tel:+18005550199">+1 (800) 555-0199</a></li>
+                    <li><i class="fas fa-envelope"></i> <a href="mailto:support@tripzen.com">support@tripzen.com</a></li>
+                    <li><i class="fas fa-map-marker-alt"></i> <a href="https://www.google.com/maps/search/?api=1&query=123+Travel+Suite,+Innovation+Bay" target="_blank">123 Luxury Suite, Innovation Bay</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2024 Tripzen Curated Global Journeys. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script>
+        function loadHomePage() {
+            checkAuth(); 
+            var profile = getUserProfile();
+            document.getElementById('welcomeMsg').innerText = `Hello, ${profile.name}!`;
+            document.getElementById('userCountry').innerText = profile.country;
+
+            // FULL 10 COUNTRY DATABASE ADDED
+            var db = {
+                'India': [
+                    {n:"Taj Mahal", l:"Agra", i:"https://images.unsplash.com/photo-1564507592333-c60657eea523?w=800&q=80"},
+                    {n:"Gateway of India", l:"Mumbai", i:"https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=800&q=80"},
+                    {n:"Hawa Mahal", l:"Jaipur", i:"https://images.unsplash.com/photo-1599661046289-e31897846e41?w=800&q=80"},
+                    {n:"Kerala Backwaters", l:"Alleppey", i:"https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=800&q=80"},
+                    {n:"Varanasi Ghats", l:"Varanasi", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg/250px-Ahilya_Ghat_by_the_Ganges%2C_Varanasi.jpg?w=800&q=80"},
+                    {n:"Mysore Palace", l:"Mysore", i:"https://static.toiimg.com/thumb/msid-51010213,width-550,height-433/51010213.jpg?w=800&q=80"},
+                    {n:"Golden Temple", l:"Amritsar", i:"https://whyweseek.com/wp-content/uploads/2018/03/Golden-Temple-at-Night-Amritsar.jpg?w=800&q=80"},
+                    {n:"Red Fort", l:"Delhi", i:"https://images.unsplash.com/photo-1587474260584-136574528ed5?w=800&q=80"}
+                ],
+                'United States': [
+                    {n:"Statue of Liberty", l:"New York", i:"https://www.historyhit.com/app/uploads/bis-images/5150130/Statue-of-Liberty-e1632495792514-788x537.jpg?x15201?w=800&q=80"},
+                    {n:"Grand Canyon", l:"Arizona", i:"https://www.jasonweissphotography.com/images/xl/grand-canyon-toroweap-sunrise.jpg?w=800&q=80"},
+                    {n:"Golden Gate Bridge", l:"San Francisco", i:"https://images.unsplash.com/photo-1501594907352-04cda38ebc29?w=800&q=80"},
+                    {n:"Times Square", l:"New York", i:"https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&q=80"},
+                    {n:"Yellowstone", l:"Wyoming", i:"https://images.unsplash.com/photo-1575351881847-b3bf188d9d0a?w=800&q=80"},
+                    {n:"Las Vegas Strip", l:"Nevada", i:"https://images.unsplash.com/photo-1605833556294-ea5c7a74f57d?w=800&q=80"},
+                    {n:"Miami Beach", l:"Florida", i:"https://www.miamiandbeaches.com/getmedia/2ea8352f-9de8-408d-8cdd-83668211dcf1/south-beach-jetty-1440x900.jpg?width=800&resizemode=force?w=800&q=80"},
+                    {n:"Hollywood Sign", l:"Los Angeles", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Hollywood_Sign_%28Zuschnitt%29.jpg/1280px-Hollywood_Sign_%28Zuschnitt%29.jpg?w=800&q=80"}
+                ],
+                'France': [
+                    {n:"Eiffel Tower", l:"Paris", i:"https://media.cntraveler.com/photos/58de89946c3567139f9b6cca/master/pass/GettyImages-468366251.jpg&w=800&q=80"},
+                    {n:"Louvre Museum", l:"Paris", i:"https://images.unsplash.com/photo-1520939817895-060bdaf4fe1b?auto=format&fit=crop&w=800&q=80"},
+                    {n:"Mont Saint-Michel", l:"Normandy", i:"https://en.normandie-tourisme.fr/app/uploads/2020/01/8118-Mont-Saint-Michel-couleur-dautomne-%C2%A9-DaLiu-Shutterstock.com-%C2%A9-DaLiu-Shutterstock.com_.jpg?w=800&q=80"},
+                    {n:"Palace of Versailles", l:"Versailles", i:"https://res.cloudinary.com/dtljonz0f/image/upload/c_auto,ar_4:3,w_3840,g_auto/f_auto/q_auto/v1/shutterstock_2264734615_ss_non-editorial_rfwvea?_a=BAVAZGGf0&w=800&q=80"},
+                    {n:"Nice Riviera", l:"Nice", i:"https://afar.brightspotcdn.com/dims4/default/3af88e5/2147483647/strip/false/crop/3000x1915+0+0/resize/1486x949!/quality/90/?url=https%3A%2F%2Fk3-prod-afar-media.s3.us-west-2.amazonaws.com%2Fbrightspot%2Fa7%2F09%2F346944074f8da14dbe22cf8a2f50%2Ftravelguides-frenchriviera-armandooliveira-shuttersotck.jpg&w=800&q=80"},
+                    {n:"Notre Dame", l:"Paris", i:"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Notre-Dame_de_Paris%2C_4_October_2017.jpg/250px-Notre-Dame_de_Paris%2C_4_October_2017.jpg?w=800&q=80"},
+                    {n:"Champs-Élysées", l:"Paris", i:"https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80"},
+                    {n:"French Alps", l:"Chamonix", i:"https://images.unsplash.com/photo-1480497490787-505ec076689f?auto=format&fit=crop&w=800&q=80"}
+                ],
+                'Spain': [
+                    {n:"Sagrada Família", l:"Barcelona", i:"https://cdn-imgix.headout.com/mircobrands-content/image/b299bd25f75c1e299c877fed458576fa-Sagrada%20Familia%20-%20Facades.jpg?auto=format&w=1222.3999999999999&h=687.6&q=90&ar=16%3A9&crop=faces&fit=crop?w=800&q=80"},
+                    {n:"Alhambra", l:"Granada", i:"https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=80"},
+                    {n:"Park Güell", l:"Barcelona", i:"https://cdn-imgix.headout.com/media/images/05b9b376983bd822c739612fb5b32e18-Park%20Guell%20Aerial%20view.jpg?w=800&q=80"},
+                    {n:"Plaza Mayor", l:"Madrid", i:"https://res.klook.com/image/upload/q_85/c_fill,w_750/v1763448084/dzo2bl9wffutosrn3k73.jpg?w=800&q=80"},
+                    {n:"Seville Cathedral", l:"Seville", i:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTvLe7qZ5xOLaz6MC3kmD_9AcyXwpk7s7aGgw&s?w=800&q=80"},
+                    {n:"Ibiza Beaches", l:"Ibiza", i:"https://blueoceanibiza.com/images/2023/Contenidos/cala-llenya-en-ibiza.jpg?w=800&q=80"},
+                    {n:"Royal Palace", l:"Madrid", i:"https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/hrd1aihbhszvhavmow5p.jpg?w=800&q=80"},
+                    {n:"Toledo", l:"Central Spain", i:"https://cdn.craft.cloud/101e4579-0e19-46b6-95c6-7eb27e4afc41/assets/uploads/Guides/Toledo_Spain.webp?width=1200&height=630&quality=82&fit=cover&s=-tsmiSCFjXMw9-6ZFrHjLaM68LnBsP4LkYhjWusyHC4?w=800&q=80"}
+                ],
+                'China': [
+                    {n:"Great Wall", l:"Beijing", i:"https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=800&q=80"},
+                    {n:"Forbidden City", l:"Beijing", i:"https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?w=800&q=80"},
+                    {n:"The Bund", l:"Shanghai", i:"https://images.unsplash.com/photo-1548266652-99cf27701ced?w=800&q=80"},
+                    {n:"Terracotta Army", l:"Xi'an", i:"https://www.historyhit.com/app/uploads/bis-images/5158724/Terracotta-Army-1-788x537.jpg?x15201?w=800&q=80"},
+                    {n:"Li River", l:"Guilin", i:"https://upload.wikimedia.org/wikipedia/commons/c/c3/87318-Li-River.jpg?w=800&q=80"},
+                    {n:"West Lake", l:"Hangzhou", i:"https://f6d3w8j9.delivery.rocketcdn.me/wp-content/uploads/2017/10/hangzhou-1871458_1920.jpg?w=800&q=80"},
+                    {n:"Potala Palace", l:"Lhasa", i:"https://whc.unesco.org/uploads/thumbs/site_0707_0001-1200-630-20110920202629.jpg?w=800&q=80"},
+                    {n:"Zhangjiajie", l:"Hunan", i:"https://res.klook.com/image/upload/w_750,h_469,c_fill,q_85/w_80,x_15,y_15,g_south_west,l_Klook_water_br_trans_yhcmh3/activities/ipf5udymompoogeax50o.jpg?w=800&q=80"}
+                ],
+                'Italy': [
+                    {n:"Colosseum", l:"Rome", i:"https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&q=80"},
+                    {n:"Venice Canals", l:"Venice", i:"https://images.unsplash.com/photo-1514890547357-a9ee288728e0?w=800&q=80"},
+                    {n:"Leaning Tower", l:"Pisa", i:"https://www.historyhit.com/app/uploads/bis-images/5149833/Leaning-Tower-of-Pisa-788x537.jpg?x15201?w=800&q=80"},
+                    {n:"Florence Duomo", l:"Florence", i:"https://upload.wikimedia.org/wikipedia/commons/c/c7/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg?w=800&q=80"},
+                    {n:"Amalfi Coast", l:"Campania", i:"https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=800&q=80"},
+                    {n:"Cinque Terre", l:"Liguria", i:"https://images.unsplash.com/photo-1499678329028-101435549a4e?w=800&q=80"},
+                    {n:"Vatican City", l:"Rome", i:"https://images.unsplash.com/photo-1531572753322-ad063cecc140?w=800&q=80"},
+                    {n:"Lake Como", l:"Lombardy", i:"https://imageio.forbes.com/specials-images/imageserve/646b6b45d9b20ac15900fd8a/Oleander-flowers-and-villa-Monastero-in-background--lake-Como--Varenna/0x0.jpg?format=jpg&width=480?w=800&q=80"}
+                ],
+                'Turkey': [
+                    {n:"Hagia Sophia", l:"Istanbul", i:"https://res.cloudinary.com/aenetworks/image/upload/c_fill,ar_2,w_3840,h_1920,g_auto/dpr_auto/f_auto/q_auto:eco/v1/hagia-sophia-gettyimages-1218260373?_a=BAVAZGB00?w=800&q=80"},
+                    {n:"Cappadocia", l:"Nevşehir", i:"https://images.unsplash.com/photo-1641128324972-af3212f0f6bd?w=800&q=80"},
+                    {n:"Blue Mosque", l:"Istanbul", i:"https://images.unsplash.com/photo-1527838832700-5059252407fa?w=800&q=80"},
+                    {n:"Pamukkale", l:"Denizli", i:"https://upload.wikimedia.org/wikipedia/commons/d/de/Pamukkale_30.jpg?w=800&q=80"},
+                    {n:"Ephesus", l:"Izmir", i:"https://res.cloudinary.com/odysseytraveller/image/fetch/f_auto,q_auto,dpr_auto,r_4,w_765,h_535.5,c_limit/https://cdn.odysseytraveller.com/app/uploads/2020/10/GettyImages-1067549680.jpg?w=800&q=80"},
+                    {n:"Grand Bazaar", l:"Istanbul", i:"https://cdn.audleytravel.com/1050/750/79/15984091-grand-bazaar-istanbul.webp?w=800&q=80"},
+                    {n:"Galata Tower", l:"Istanbul", i:"https://istanbultickets.tours/wp-content/uploads/2025/02/galata-tower-at-night.jpg?w=800&q=80"},
+                    {n:"Topkapi Palace", l:"Istanbul", i:"https://tekce.net/files/upload/images/topkapi-palace1.jpg?w=800&q=80"}
+                ],
+                'Mexico': [
+                    {n:"Chichen Itza", l:"Yucatán", i:"https://upload.wikimedia.org/wikipedia/commons/5/51/Chichen_Itza_3.jpg?w=800&q=80"},
+                    {n:"Cancun Beaches", l:"Quintana Roo", i:"https://cdn.sanity.io/images/nxpteyfv/goguides/bf85d8a3a9e93c97238e881055b467e96e1d1eb0-1600x1066.jpg?w=800&q=80"},
+                    {n:"Tulum Ruins", l:"Tulum", i:"https://www.govisitcancun.com/images/mayanruins/tulum.jpg?w=800&q=80"},
+                    {n:"Zocalo", l:"Mexico City", i:"https://thumbs.dreamstime.com/b/mexico-city-metropolitan-cathedral-feb-zocolo-square-largest-americas-44389446.jpg?w=800&q=80"},
+                    {n:"Teotihuacan", l:"State of Mexico", i:"https://wmf.imgix.net/images/54_teotihuacan_shutterstock_1650126379.jpeg?w=800&q=80"},
+                    {n:"Cabo San Lucas", l:"Baja California", i:"https://cdn.sanity.io/images/esqfj3od/production/c1c9069644295a989eaa58f5f18fa124eb438379-1080x720.webp?w=800&q=80"},
+                    {n:"Cenote Ik Kil", l:"Yucatán", i:"https://yucatan.travel/wp-content/uploads/2022/01/Foto-1-Descubre-la-magia-del-cenote-Ik-kil.jpg?w=800&q=80"},
+                    {n:"Palacio de Bellas Artes", l:"Mexico City", i:"https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=800&q=80"}
+                ],
+                'Thailand': [
+                    {n:"Grand Palace", l:"Bangkok", i:"https://media.tacdn.com/media/attractions-splice-spp-674x446/07/69/05/a2.jpg?w=800&q=80"},
+                    {n:"Phi Phi Islands", l:"Krabi", i:"https://www.elitehavens.com/magazine/wp-content/uploads/2020/07/phiphi-island-edit.jpg?w=800&q=80"},
+                    {n:"Wat Arun", l:"Bangkok", i:"https://images.unsplash.com/photo-1563492065599-3520f775eeed?w=800&q=80"},
+                    {n:"Railay Beach", l:"Krabi", i:"https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=800&q=80"},
+                    {n:"Ayutthaya", l:"Central Thailand", i:"https://www.civitatis.com/f/tailandia/bangkok/guia/ayutthaya-m.jpg?w=800&q=80"},
+                    {n:"Chiang Mai", l:"North Thailand", i:"https://static.independent.co.uk/2025/08/29/14/57/iStock-2181663837.jpeg?w=800&q=80"},
+                    {n:"Floating Market", l:"Damnoen Saduak", i:"https://pattayacitytourcoltd.com/uploads/blog/42ebff9b489bab5a95abbe64ec2128f6.jpg?w=800&q=80"},
+                    {n:"Big Buddha", l:"Phuket", i:"https://www.thairivercruise.com/wp-content/uploads/2025/11/giant-buddha-statues-in-bangkok-1440x700-1-1440x700.jpg?w=800&q=80"}
+                ],
+                'Germany': [
+                    {n:"Neuschwanstein", l:"Bavaria", i:"https://neuschwansteintickets.com/images/disney-castle-neuschwanstein.jpg?w=800&q=80"},
+                    {n:"Brandenburg Gate", l:"Berlin", i:"https://images.unsplash.com/photo-1566404791232-af9fe0ae8f8b?w=800&q=80"},
+                    {n:"Cologne Cathedral", l:"Cologne", i:"https://img.destination.one/remote/.webp?url=https%3A%2F%2Fdam.destination.one%2F173310%2Fa164ccdb16477a3e603eec59c03627fdceb8528eb2c37005bde78f5d8fe4f23d%2Fcologne-cathedral.jpg&scale=both&mode=crop&quality=90&width=2560&height=1920?w=800&q=80"},
+                    {n:"Black Forest", l:"Baden", i:"https://www.bavarianclockworks.com/product_images/uploaded_images/black-forest-landscape-1.jpg?w=800&q=80"},
+                    {n:"Oktoberfest", l:"Munich", i:"https://cdn.tourradar.com/s3/content-pages/219/688x360/xYqa6Q.jpg?w=800&q=80"},
+                    {n:"Reichstag", l:"Berlin", i:"https://images.unsplash.com/photo-1565123409695-7b5ef63a2efb?w=800&q=80"},
+                    {n:"Heidelberg", l:"Baden", i:"https://cdn.audleytravel.com/5119/3656/79/15988718-springtime-in-heidelberg.jpg?w=800&q=80"},
+                    {n:"Rhine Valley", l:"Rhineland", i:"https://a.storyblok.com/f/53624/4096x1280/3c6b11969c/rhinevalley_cover.jpg?w=800&q=80"}
+                ]
+            };
+
+            var places = db[profile.country] || db['India'];
+            var grid = document.getElementById('attractionsGrid'); grid.innerHTML = ""; 
+
+            places.forEach(p => {
+                grid.innerHTML += `
+                    <div class="card" onclick="goToDashboard('${p.l}')">
+                        <div class="card-badge">Must Visit</div>
+                        <div class="card-img-wrapper"><img src="${p.i}"></div>
+                        <div class="card-content"><h4>${p.n}</h4><p><i class="fas fa-map-marker-alt"></i> ${p.l}</p></div>
+                    </div>`;
+            });
+        }
+        function goToDashboard(destination) { localStorage.setItem('tempDest', destination); window.location.href = 'dashboard.html'; }
+    </script>
+</body>
+</html>

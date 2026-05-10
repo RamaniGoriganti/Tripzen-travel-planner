@@ -1,0 +1,49 @@
+tour <!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Multi-City Tour Plan</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        h2 { color: #333; text-align: center; }
+        .stop-item { display: flex; gap: 10px; margin-bottom: 10px; }
+        input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn-add { width: 100%; padding: 10px; background: #00cec9; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; }
+        .btn-save { width: 100%; padding: 12px; background: #2d3436; color: white; border: none; font-weight: bold; cursor: pointer; border-radius: 5px; margin-top: 20px; }
+        .btn-home { display:block; text-align:center; margin-top:15px; text-decoration:none; color:#007bff; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🗓️ Plan Multi-City Tour</h2>
+        <p style="text-align:center; color:#777;">Add all your stops below</p>
+        
+        <div id="stopsList">
+            <div class="stop-item"><input type="text" placeholder="Start Location"></div>
+            <div class="stop-item"><input type="text" placeholder="Stop 1"></div>
+        </div>
+        
+        <button onclick="addStop()" class="btn-add">+ Add Another Stop</button>
+        <button onclick="saveTour()" class="btn-save">Save & Calculate Total Route</button>
+        <a href="home.html" class="btn-home">Back to Home</a>
+    </div>
+
+    <script>
+        function addStop() {
+            const div = document.createElement('div');
+            div.className = 'stop-item';
+            div.innerHTML = `<input type="text" placeholder="Next Stop"><button onclick="this.parentElement.remove()" style="background:red; color:white; border:none; border-radius:5px;">X</button>`;
+            document.getElementById('stopsList').appendChild(div);
+        }
+
+        function saveTour() {
+            alert("Tour Plan Saved! Redirecting to map...");
+            // Logic to pass these locations to dashboard can be added here
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>
